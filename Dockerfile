@@ -5,7 +5,8 @@ WORKDIR /submission
 RUN pip install --no-cache-dir \
         --index-url https://download.pytorch.org/whl/cu126 \
         torch==2.13.0+cu126 \
-        torchvision==0.28.0+cu126
+        torchvision==0.28.0+cu126 \
+        xformers==0.0.35
 
 COPY requirements.txt /submission/requirements.txt
 RUN pip install --no-cache-dir \
@@ -14,7 +15,10 @@ RUN pip install --no-cache-dir \
 COPY model.py /submission/model.py
 COPY data_loading.py /submission/data_loading.py
 COPY image_transforms.py /submission/image_transforms.py
+COPY feature_normalization.py /submission/feature_normalization.py
 COPY utils.py /submission/utils.py
+
+COPY submission_assets/dinos/ /submission/submission_assets/dinos/
 
 # To submit a different method, change these two lines to that method's
 # submission_<method>.py and its checkpoint filename (see README.md):
@@ -24,7 +28,11 @@ COPY utils.py /submission/utils.py
 #   coral    -> submission_coral.py     / models/resnet18_coral.pt
 #   dann     -> submission_dann.py      / models/resnet18_dann.pt
 #   ttt-mae  -> submission_mae_ttt.py   / models/mae_ttt.pt
-COPY submissions/submission_vit_small.py /submission/submission.py
-COPY models/vit_small/vit_small_0.pt /submission/models/vit_small/vit_small_0.pt
+COPY submissions/submission_dinov2_vitb8_knn_mad.py /submission/submission.py
+COPY models/DeepCellMorpho/pre_trained_DINOv2_ViT_B16.pth /submission/models/pre_trained_DINOv2_ViT_B16.pth
+
+COPY artifacts/dinov2_vitb16_train_features/train_features.npy /submission/training_data/train_features.npy
+COPY artifacts/dinov2_vitb16_train_features/train_labels.npy /submission/training_data/train_labels.npy
+COPY artifacts/dinov2_vitb16_train_features/train_data_metadata.npz /submission/training_data/train_data_metadata.npz
 
 ENV PYTHONPATH=/submission

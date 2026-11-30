@@ -1,2 +1,14 @@
-numpy==2.4.4
+--extra-index-url https://download.pytorch.org/whl/cu126
+
+# Local evaluator (Python 3.10). The Dockerfile installs its own CUDA stack.
+torch==2.6.0+cu126 ; python_version == "3.10"
+torchvision==0.21.0+cu126 ; python_version == "3.10"
+torchaudio==2.6.0+cu126 ; python_version == "3.10"
+xformers @ https://download.pytorch.org/whl/cu126/xformers-0.0.29.post3-cp310-cp310-manylinux_2_28_x86_64.whl ; python_version == "3.10" and sys_platform == "linux" and platform_machine == "x86_64"
+
+numpy==2.0.2 ; python_version == "3.10"
+numpy==2.4.4 ; python_version >= "3.11"
+harmonypy==0.0.9
+pandas
+scikit-learn
 timm==1.0.27

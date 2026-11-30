@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import re
+from dataclasses import dataclass
 from functools import partial
+from pathlib import Path
 from typing import Any, Optional, Tuple
 
 import numpy as np
@@ -16,6 +19,76 @@ MODEL_NAME = "resnet18"
 NUM_CLASSES = 2000
 NUM_INPUT_CHANNELS = 5
 RESNET18_FEATURE_DIM = 512
+
+
+@dataclass(frozen=True)
+class DinoEncoderSpec:
+    builder: str
+    patch_size: int
+    image_size: int
+    feature_dim: int
+    num_register_tokens: int
+
+
+DINO_ENCODERS = {
+    "vit_b8": DinoEncoderSpec("vit_base", 8, 480, 768, 4),
+    "vit_b16": DinoEncoderSpec("vit_base", 16, 480, 768, 0),
+    "vit_s16": DinoEncoderSpec("vit_small", 16, 480, 384, 0),
+}
+DINO_VITB8_FEATURE_DIM = DINO_ENCODERS["vit_b8"].feature_dim
+DINO_VITB8_IMAGE_SIZE = DINO_ENCODERS["vit_b8"].image_size
+
+
+def create_dinov2_encoder(arch: str, checkpoint_path: str | Path) -> nn.Module:
+    """Load a registered DeepCellMorpho DINOv2 teacher as a frozen encoder."""
+    if arch not in DINO_ENCODERS:
+        raise ValueError(
+            f"Unknown DINOv2 architecture {arch!r}. "
+            f"Choose from {', '.join(DINO_ENCODERS)}."
+        )
+    spec = DINO_ENCODERS[arch]
+    checkpoint = torch.load(
+        Path(checkpoint_path),
+        map_location="cpu",
+        weights_only=True,
+        mmap=True,
+    )
+    # The released checkpoint stores the teacher's transformer blocks in FSDP chunks.
+    backbone = {
+        re.sub(
+            r"^blocks\.\d+\.(\d+)\.", r"blocks.\1.", key.removeprefix("backbone.")
+        ): value
+        for key, value in checkpoint["teacher"].items()
+        if key.startswith("backbone.")
+    }
+    expected_projection = (
+        spec.feature_dim, NUM_INPUT_CHANNELS, spec.patch_size, spec.patch_size
+    )
+    projection = backbone.get("patch_embed.proj.weight")
+    actual_projection = tuple(projection.shape) if projection is not None else None
+    if actual_projection != expected_projection:
+        raise ValueError(
+            f"{checkpoint_path} does not match {arch!r}: expected patch projection "
+            f"shape {expected_projection}, got {actual_projection}."
+        )
+
+    from submission_assets.dinos import vision_transformer
+
+    builder = getattr(vision_transformer, spec.builder)
+    encoder = builder(
+        patch_size=spec.patch_size,
+        img_size=spec.image_size,
+        init_values=1,
+        ffn_layer="swiglu",
+        block_chunks=0,
+        num_register_tokens=spec.num_register_tokens,
+    )
+    encoder.load_state_dict(backbone, strict=True)
+    return encoder.requires_grad_(False).eval()
+
+
+def create_dinov2_vitb8(checkpoint_path: str | Path) -> nn.Module:
+    return create_dinov2_encoder("vit_b8", checkpoint_path)
 
 
 # ---------------------------------------------------------------------------
