@@ -28,11 +28,7 @@ COPY submission_assets/dinos/ /submission/submission_assets/dinos/
 #   coral    -> submission_coral.py     / models/resnet18_coral.pt
 #   dann     -> submission_dann.py      / models/resnet18_dann.pt
 #   ttt-mae  -> submission_mae_ttt.py   / models/mae_ttt.pt
-COPY submissions/submission_dinov2_knn_mad.py /submission/submission.py
-COPY models/DeepCellMorpho/pre_trained_DINOv2_ViT_B16.pth /submission/models/pre_trained_DINOv2_ViT_B16.pth
-
-COPY artifacts/dinov2_vitb16_train_features/train_features.npy /submission/training_data/train_features.npy
-COPY artifacts/dinov2_vitb16_train_features/train_labels.npy /submission/training_data/train_labels.npy
-COPY artifacts/dinov2_vitb16_train_features/train_data_metadata.npz /submission/training_data/train_data_metadata.npz
+COPY submissions/submission_t3a.py /submission/submission.py
+COPY models/resnet18-acc/resnet18-acc_0.pt /submission/models/resnet18-acc/resnet18-acc_0.pt
 
 ENV PYTHONPATH=/submission
