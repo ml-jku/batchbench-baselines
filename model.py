@@ -27,16 +27,12 @@ class DinoEncoderSpec:
     patch_size: int
     image_size: int
     feature_dim: int
-    num_register_tokens: int
 
 
 DINO_ENCODERS = {
-    "vit_b8": DinoEncoderSpec("vit_base", 8, 480, 768, 4),
-    "vit_b16": DinoEncoderSpec("vit_base", 16, 480, 768, 0),
-    "vit_s16": DinoEncoderSpec("vit_small", 16, 480, 384, 0),
+    "vit_b16": DinoEncoderSpec("vit_base", 16, 480, 768),
+    "vit_s16": DinoEncoderSpec("vit_small", 16, 480, 384),
 }
-DINO_VITB8_FEATURE_DIM = DINO_ENCODERS["vit_b8"].feature_dim
-DINO_VITB8_IMAGE_SIZE = DINO_ENCODERS["vit_b8"].image_size
 
 
 def create_dinov2_encoder(arch: str, checkpoint_path: str | Path) -> nn.Module:
@@ -81,16 +77,22 @@ def create_dinov2_encoder(arch: str, checkpoint_path: str | Path) -> nn.Module:
         init_values=1,
         ffn_layer="swiglu",
         block_chunks=0,
+<<<<<<< HEAD
         num_register_tokens=spec.num_register_tokens,
+=======
+>>>>>>> knn
     )
     encoder.load_state_dict(backbone, strict=True)
     return encoder.requires_grad_(False).eval()
 
 
+<<<<<<< HEAD
 def create_dinov2_vitb8(checkpoint_path: str | Path) -> nn.Module:
     return create_dinov2_encoder("vit_b8", checkpoint_path)
 
 
+=======
+>>>>>>> knn
 # ---------------------------------------------------------------------------
 # Plain ERM (used by resnet18, adabn, tent)
 # ---------------------------------------------------------------------------

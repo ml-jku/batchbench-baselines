@@ -2,7 +2,10 @@
 # All rights reserved.
 
 # APACHE 2.0 LICENSE.
+<<<<<<< HEAD
 # BatchBench adaptation: relative imports and optional checkpoint register tokens.
+=======
+>>>>>>> knn
 
 # References:
 #   https://github.com/facebookresearch/dino/blob/main/vision_transformer.py
@@ -69,7 +72,10 @@ class DinoVisionTransformer(nn.Module):
         block_fn=Block,
         ffn_layer="mlp",
         block_chunks=1,
+<<<<<<< HEAD
         num_register_tokens=0,
+=======
+>>>>>>> knn
     ):
         """
         Args:
@@ -92,14 +98,20 @@ class DinoVisionTransformer(nn.Module):
             block_fn (nn.Module): transformer block class
             ffn_layer (str): "mlp", "swiglu", "swiglufused" or "identity"
             block_chunks: (int) split block sequence into block_chunks units for FSDP wrap
+<<<<<<< HEAD
             num_register_tokens: (int) number of learned tokens after the CLS token
+=======
+>>>>>>> knn
         """
         super().__init__()
         norm_layer = partial(nn.LayerNorm, eps=1e-6)
 
         self.num_features = self.embed_dim = embed_dim  # num_features for consistency with other models
         self.num_tokens = 1
+<<<<<<< HEAD
         self.num_register_tokens = num_register_tokens
+=======
+>>>>>>> knn
         self.n_blocks = depth
         self.num_heads = num_heads
         self.patch_size = patch_size
@@ -109,10 +121,13 @@ class DinoVisionTransformer(nn.Module):
 
         self.cls_token = nn.Parameter(torch.zeros(1, 1, embed_dim))
         self.pos_embed = nn.Parameter(torch.zeros(1, num_patches + self.num_tokens, embed_dim))
+<<<<<<< HEAD
         if num_register_tokens:
             self.register_tokens = nn.Parameter(
                 torch.zeros(1, num_register_tokens, embed_dim)
             )
+=======
+>>>>>>> knn
 
         if drop_path_uniform is True:
             dpr = [drop_path_rate] * depth
@@ -209,9 +224,12 @@ class DinoVisionTransformer(nn.Module):
 
         x = torch.cat((self.cls_token.expand(x.shape[0], -1, -1), x), dim=1)
         x = x + self.interpolate_pos_encoding(x, w, h)
+<<<<<<< HEAD
         if self.num_register_tokens:
             registers = self.register_tokens.expand(B, -1, -1)
             x = torch.cat((x[:, :1], registers, x[:, 1:]), dim=1)
+=======
+>>>>>>> knn
 
         return x
 
@@ -227,7 +245,11 @@ class DinoVisionTransformer(nn.Module):
             output.append(
                 {
                     "x_norm_clstoken": x_norm[:, 0],
+<<<<<<< HEAD
                     "x_norm_patchtokens": x_norm[:, 1 + self.num_register_tokens:],
+=======
+                    "x_norm_patchtokens": x_norm[:, 1:],
+>>>>>>> knn
                     "x_prenorm": x,
                     "masks": masks,
                 }
@@ -246,7 +268,11 @@ class DinoVisionTransformer(nn.Module):
         x_norm = self.norm(x)
         return {
             "x_norm_clstoken": x_norm[:, 0],
+<<<<<<< HEAD
             "x_norm_patchtokens": x_norm[:, 1 + self.num_register_tokens:],
+=======
+            "x_norm_patchtokens": x_norm[:, 1:],
+>>>>>>> knn
             "x_prenorm": x,
             "masks": masks,
         }
@@ -292,7 +318,11 @@ class DinoVisionTransformer(nn.Module):
         if norm:
             outputs = [self.norm(out) for out in outputs]
         class_tokens = [out[:, 0] for out in outputs]
+<<<<<<< HEAD
         outputs = [out[:, 1 + self.num_register_tokens:] for out in outputs]
+=======
+        outputs = [out[:, 1:] for out in outputs]
+>>>>>>> knn
         if reshape:
             B, _, w, h = x.shape
             outputs = [

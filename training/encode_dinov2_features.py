@@ -30,8 +30,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--arch",
         choices=DINO_ENCODERS,
-        default="vit_b8",
-        help="Architecture of the supplied checkpoint (default: vit_b8).",
+        default="vit_b16",
+        help="Architecture of the supplied checkpoint (default: vit_b16).",
     )
     parser.add_argument("--output", required=True, type=Path)
     source_filter = parser.add_mutually_exclusive_group()

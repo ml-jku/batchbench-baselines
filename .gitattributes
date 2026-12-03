@@ -1,5 +1,8 @@
 models/mae_ttt/*.pt filter=lfs diff=lfs merge=lfs -text
 models/DeepCellMorpho/pre_trained_DINOv2_ViT_B8.pth filter=lfs diff=lfs merge=lfs -text
 artifacts/dinov2_vitb8_train_features/train_features.npy filter=lfs diff=lfs merge=lfs -text
+<<<<<<< HEAD
 models/DeepCellMorpho/pre_trained_DINOv2_ViT_B16.pth filter=lfs diff=lfs merge=lfs -text
 artifacts/dinov2_vitb16_train_features/train_features.npy filter=lfs diff=lfs merge=lfs -text
+=======
+>>>>>>> knn
