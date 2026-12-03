@@ -77,22 +77,10 @@ def create_dinov2_encoder(arch: str, checkpoint_path: str | Path) -> nn.Module:
         init_values=1,
         ffn_layer="swiglu",
         block_chunks=0,
-<<<<<<< HEAD
-        num_register_tokens=spec.num_register_tokens,
-=======
->>>>>>> knn
     )
     encoder.load_state_dict(backbone, strict=True)
     return encoder.requires_grad_(False).eval()
 
-
-<<<<<<< HEAD
-def create_dinov2_vitb8(checkpoint_path: str | Path) -> nn.Module:
-    return create_dinov2_encoder("vit_b8", checkpoint_path)
-
-
-=======
->>>>>>> knn
 # ---------------------------------------------------------------------------
 # Plain ERM (used by resnet18, adabn, tent)
 # ---------------------------------------------------------------------------
